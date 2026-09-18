@@ -1,18 +1,26 @@
 #include <termios.h>
 #include "header.h"
 
-char *USERS = "./data/users.txt";
+const char *USERS = "./data/users.txt";
 
 void loginMenu(char a[50], char pass[50])
 {
-    struct termios oflags, nflags;
+    struct termios oflags;
+    struct termios nflags;
 
     system("clear");
-    printf("\n\n\n\t\t\t\t   Bank Management System\n\t\t\t\t\t User Login:");
+
+    printf("\n\n");
+    printf("\t\t\t====================================\n");
+    printf("\t\t\t       BANK MANAGEMENT SYSTEM\n");
+    printf("\t\t\t====================================\n");
+    printf("\n");
+    printf("\t\t\tUsername: ");
+
     scanf("%49s", a);
 
-    // disabling echo
     tcgetattr(fileno(stdin), &oflags);
+
     nflags = oflags;
     nflags.c_lflag &= ~ECHO;
     nflags.c_lflag |= ECHONL;
@@ -20,18 +28,18 @@ void loginMenu(char a[50], char pass[50])
     if (tcsetattr(fileno(stdin), TCSANOW, &nflags) != 0)
     {
         perror("tcsetattr");
-        return exit(1);
+        exit(1);
     }
-    printf("\n\n\n\n\n\t\t\t\tEnter the password to login:");
+
+    printf("\t\t\tPassword: ");
     scanf("%49s", pass);
 
-    // restore terminal
     if (tcsetattr(fileno(stdin), TCSANOW, &oflags) != 0)
     {
         perror("tcsetattr");
-        return exit(1);
+        exit(1);
     }
-};
+}
 
 const char *getPassword(struct User *u)
 {
@@ -39,9 +47,11 @@ const char *getPassword(struct User *u)
     struct User userChecker;
     static char password[50];
 
-    if ((fp = fopen("./data/users.txt", "r")) == NULL)
+    fp = fopen(USERS, "r");
+
+    if (fp == NULL)
     {
-        printf("Error! opening file");
+        printf("Error! opening users file.\n");
         exit(1);
     }
 
@@ -53,6 +63,7 @@ const char *getPassword(struct User *u)
         if (strcmp(userChecker.name, u->name) == 0)
         {
             u->id = userChecker.id;
+
             strcpy(password, userChecker.password);
 
             fclose(fp);
@@ -64,4 +75,102 @@ const char *getPassword(struct User *u)
     fclose(fp);
 
     return "no user found";
+}
+
+void registerMenu(char a[50], char pass[50])
+{
+    FILE *fp;
+    struct User user;
+    char passwordConfirm[50];
+
+    int lastId = -1;
+    int id;
+    char name[50];
+    char password[50];
+
+    system("clear");
+
+    printf("\n\n");
+    printf("\t\t\t====================================\n");
+    printf("\t\t\t       BANK MANAGEMENT SYSTEM\n");
+    printf("\t\t\t====================================\n");
+    printf("\n");
+    printf("\t\t\t           REGISTER\n");
+    printf("\n");
+
+    printf("\t\t\tUsername: ");
+    scanf("%49s", a);
+
+    /*
+     * Vérifie si le nom existe déjà.
+     */
+    fp = fopen(USERS, "r");
+
+    if (fp == NULL)
+    {
+        printf("Error! opening users file.\n");
+        return;
+    }
+
+    while (fscanf(fp, "%d %49s %49s",
+                  &id,
+                  name,
+                  password) == 3)
+    {
+        if (id > lastId)
+        {
+            lastId = id;
+        }
+
+        if (strcmp(name, a) == 0)
+        {
+            printf("\n");
+            printf("✖ This user already exists!\n");
+            printf("Username \"%s\" is already registered.\n", a);
+
+            fclose(fp);
+            return;
+        }
+    }
+
+    fclose(fp);
+
+    printf("\t\t\tPassword: ");
+    scanf("%49s", pass);
+
+    printf("\t\t\tConfirm password: ");
+    scanf("%49s", passwordConfirm);
+
+    if (strcmp(pass, passwordConfirm) != 0)
+    {
+        printf("\n");
+        printf("✖ Passwords do not match!\n");
+        return;
+    }
+
+    /*
+     * Nouvel ID unique.
+     */
+    user.id = lastId + 1;
+
+    strcpy(user.name, a);
+    strcpy(user.password, pass);
+
+    fp = fopen(USERS, "a");
+
+    if (fp == NULL)
+    {
+        printf("Error! opening users file.\n");
+        return;
+    }
+
+    fprintf(fp, "%d %s %s\n",
+            user.id,
+            user.name,
+            user.password);
+
+    fclose(fp);
+
+    printf("\n");
+    printf("✔ User \"%s\" registered successfully!\n", user.name);
 }

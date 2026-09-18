@@ -3,111 +3,148 @@
 void mainMenu(struct User u)
 {
     int option;
-    system("clear");
-    printf("\n\n\t\t======= ATM =======\n\n");
-    printf("\n\t\t-->> Feel free to choose one of the options below <<--\n");
-    printf("\n\t\t[1]- Create a new account\n");
-    printf("\n\t\t[2]- Update account information\n");
-    printf("\n\t\t[3]- Check accounts\n");
-    printf("\n\t\t[4]- Check list of owned account\n");
-    printf("\n\t\t[5]- Make Transaction\n");
-    printf("\n\t\t[6]- Remove existing account\n");
-    printf("\n\t\t[7]- Transfer ownership\n");
-    printf("\n\t\t[8]- Exit\n");
-    scanf("%d", &option);
 
-    switch (option)
+    while (1)
     {
-    case 1:
-        createNewAcc(u);
-        break;
-    case 2:
-        // student TODO : add your **Update account information** function
-        // here
-        updateAccount(u);
-        break;
-    case 3:
-        // student TODO : add your **Check the details of existing accounts** function
-        // here
-        checkAccount(u);
-        break;
-    case 4:
-        checkAllAccounts(u);
-        break;
-    case 5:
-        // student TODO : add your **Make transaction** function
-        // here
-        makeTransaction(u);
-        break;
-    case 6:
-        // student TODO : add your **Remove existing account** function
-        // here
-        removeAccount(u);
-        break;
-    case 7:
-        // student TODO : add your **Transfer owner** function
-        // here
-        transferOwnership(u);
-        break;
-    case 8:
-        exit(1);
-        break;
-    default:
-        printf("Invalid operation!\n");
-    }
-};
+        system("clear");
 
-void initMenu(struct User *u)
-{
-    int r = 0;
-    int option;
-    system("clear");
-    printf("\n\n\t\t======= ATM =======\n");
-    printf("\n\t\t-->> Feel free to login / register :\n");
-    printf("\n\t\t[1]- login\n");
-    printf("\n\t\t[2]- register\n");
-    printf("\n\t\t[3]- exit\n");
-    while (!r)
-    {
+        printf("\n\n");
+        printf("\t\t\t====================================\n");
+        printf("\t\t\t       BANK MANAGEMENT SYSTEM\n");
+        printf("\t\t\t====================================\n");
+        printf("\n");
+        printf("\t\t\tWelcome %s!\n", u.name);
+        printf("\n");
+
+        printf("\t\t\t[1] Create new account\n");
+        printf("\t\t\t[2] Update information of account\n");
+        printf("\t\t\t[3] Check account details\n");
+        printf("\t\t\t[4] Check accounts\n");
+        printf("\t\t\t[5] Make transaction\n");
+        printf("\t\t\t[6] Remove existing account\n");
+        printf("\t\t\t[7] Transfer owner\n");
+        printf("\t\t\t[8] Exit\n");
+
+        printf("\n");
+        printf("\t\t\tChoose an option: ");
+
         scanf("%d", &option);
+
         switch (option)
         {
         case 1:
-            loginMenu(u->name, u->password);
+            createNewAcc(u);
+            break;
+
+        case 2:
+            updateAccount(u);
+            break;
+
+        case 3:
+            checkAccount(u);
+            break;
+
+        case 4:
+            checkAllAccounts(u);
+            break;
+
+        case 5:
+            makeTransaction(u);
+            break;
+
+        case 6:
+            removeAccount(u);
+            break;
+
+        case 7:
+            transferOwnership(u);
+            break;
+
+        case 8:
+            printf("\nGoodbye!\n");
+            exit(0);
+
+        default:
+            printf("\nInvalid operation!\n");
+            break;
+        }
+
+        printf("\nPress ENTER to continue...");
+        getchar();
+        getchar();
+    }
+}
+
+void initMenu(struct User *u)
+{
+    int option;
+
+    while (1)
+    {
+        system("clear");
+
+        printf("\n\n");
+        printf("\t\t\t====================================\n");
+        printf("\t\t\t       BANK MANAGEMENT SYSTEM\n");
+        printf("\t\t\t====================================\n");
+        printf("\n");
+
+        printf("\t\t\t[1] Login\n");
+        printf("\t\t\t[2] Register\n");
+        printf("\t\t\t[3] Exit\n");
+
+        printf("\n");
+        printf("\t\t\tChoose an option: ");
+
+        scanf("%d", &option);
+
+        switch (option)
+        {
+        case 1:
+        {
             const char *correctPassword;
 
-correctPassword = getPassword(u);
+            loginMenu(u->name, u->password);
 
-if (strcmp(u->password, correctPassword) == 0)
-{
-    printf("\n\nPassword Match!");
-}
-else
-{
-    printf("\nWrong password!! or User Name\n");
-    exit(1);
-}
-            r = 1;
+            correctPassword = getPassword(u);
+
+            if (strcmp(u->password, correctPassword) == 0)
+            {
+                printf("\n");
+                printf("✔ Password Match!\n");
+
+                return;
+            }
+
+            printf("\n");
+            printf("✖ Wrong password or username!\n");
+
             break;
-        case 2:
-            // student TODO : add your **Registration** function
-            // here
-            r = 1;
-            break;
-        case 3:
-            exit(1);
-            break;
-        default:
-            printf("Insert a valid operation!\n");
         }
-    }
-};
 
-int main()
+        case 2:
+            registerMenu(u->name, u->password);
+            break;
+
+        case 3:
+            exit(0);
+
+        default:
+            printf("\nInsert a valid operation!\n");
+        }
+
+        printf("\nPress ENTER to continue...");
+        getchar();
+        getchar();
+    }
+}
+
+int main(void)
 {
     struct User u;
-    
+
     initMenu(&u);
     mainMenu(u);
+
     return 0;
 }
